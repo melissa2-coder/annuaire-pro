@@ -32,6 +32,7 @@ function cardHtml(listing, layout) {
     : '<span class="badge badge-closed">Fermé</span>';
   const verified = listing.verified ? '<span class="badge badge-pro">✔ Vérifié</span>' : "";
   const webBadge = listing.onlineFound === true ? '<span class="badge badge-web">🌐 Web vérifié</span>' : "";
+  const siteUrl = listing.site ? (String(listing.site).startsWith("http") ? listing.site : "https://" + listing.site) : "";
   const phone = `<a href="tel:${listing.phone.replace(/\s/g, "")}">📞 ${listing.phone}</a>`;
 
   if (layout === "row") {
@@ -51,7 +52,7 @@ function cardHtml(listing, layout) {
           <div class="listing-meta">
             ${openBadge} ${verified} ${webBadge}
             <span class="listing-actions">${phone}</span>
-            ${listing.site ? `<a href="${escapeHtml(listing.site)}" target="_blank" rel="noopener">🌐 Site web</a>` : ""}
+            ${siteUrl ? `<a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener">🌐 Site web</a>` : ""}
           </div>
         </div>
       </article>`;
