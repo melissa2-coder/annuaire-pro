@@ -108,5 +108,7 @@ const Store = (() => {
     return { first: local.visits === 1, shared: false };
   }
 
-  return { getEntries, addEntry, registerVisit };
+  const store = { getEntries, addEntry, registerVisit };
+  window.Store = store;
+  return store;
 })();
