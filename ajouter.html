@@ -39,7 +39,7 @@
   <section class="page-head">
     <div class="container">
       <h1>Référencez votre entreprise gratuitement</h1>
-      <p>Complétez le formulaire ci-dessous. Notre équipe valide les fiches sous 48 h ouvrées.</p>
+      <p>Complétez le formulaire ci-dessous : nous vérifions la présence de votre entreprise sur le web et votre fiche est publiée immédiatement dans l'annuaire.</p>
     </div>
   </section>
 
@@ -86,7 +86,8 @@
         </label>
 
         <p class="form-error" id="form-error" hidden>Merci de compléter tous les champs obligatoires (*) et d'accepter les conditions.</p>
-        <p class="form-success" id="form-success" hidden>✅ Votre demande a bien été enregistrée. Votre fiche sera visible après validation.</p>
+        <p class="verify-status" id="verify-status" hidden></p>
+        <p class="form-success" id="form-success" hidden></p>
 
         <button type="submit" class="btn btn-primary">Envoyer ma demande</button>
       </form>
@@ -95,9 +96,8 @@
         <h3>Pourquoi nous rejoindre ?</h3>
         <ul>
           <li>✔ Fiche entreprise complète, gratuite et sans engagement</li>
-          <li>✔ Avis clients vérifiés pour gagner la confiance</li>
-          <li>✔ Statistiques de visites de votre fiche</li>
-          <li>✔ Mise à jour de vos horaires et services à tout moment</li>
+          <li>✔ Vérification automatique de votre présence sur le web</li>
+          <li>✔ Publication immédiate dans l'annuaire, visible par tous les visiteurs</li>
         </ul>
       </div>
     </div>
@@ -132,6 +132,7 @@
   </footer>
 
   <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
   <script src="js/app.js"></script>
   <script src="js/villes.js"></script>
 </body>
