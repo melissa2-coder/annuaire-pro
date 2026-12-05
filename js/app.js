@@ -5,27 +5,13 @@
 
 const params = new URLSearchParams(window.location.search);
 
-function getCategory(id) {
-  return CATEGORIES.find(c => c.id === id) || null;
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
-}
-
-function starsHtml(rating) {
-  const full = Math.round(rating);
-  return [1, 2, 3, 4, 5]
-    .map(i => `<span class="${i <= full ? "" : "muted"}">★</span>`)
-    .join("");
-}
+let AVIS = {};
 
 function cardHtml(listing, layout) {
   const cat = getCategory(listing.category);
   const banner = cat ? cat.icon : "🏢";
   const color = cat ? cat.color : "#64748b";
+  const { rating, count } = computeRating(listing, AVIS);
   const zipTxt = listing.zip ? ` (${listing.zip})` : "";
   const openBadge = listing.openNow
     ? '<span class="badge badge-open">Ouvert</span>'
@@ -33,6 +19,7 @@ function cardHtml(listing, layout) {
   const verified = listing.verified ? '<span class="badge badge-pro">✔ Vérifié</span>' : "";
   const webBadge = listing.onlineFound === true ? '<span class="badge badge-web">🌐 Web vérifié</span>' : "";
   const siteUrl = listing.site ? (String(listing.site).startsWith("http") ? listing.site : "https://" + listing.site) : "";
+  const lienFiche = `entreprise.html?id=${encodeURIComponent(listing.id)}`;
   const phone = `<a href="tel:${listing.phone.replace(/\s/g, "")}">📞 ${listing.phone}</a>`;
 
   if (layout === "row") {
@@ -41,11 +28,11 @@ function cardHtml(listing, layout) {
         <div class="listing-banner" style="background:${color}">${banner}</div>
         <div class="listing-body">
           <div><span class="listing-cat">${cat ? cat.name : ""}</span></div>
-          <h3 class="listing-title">${escapeHtml(listing.name)}</h3>
+          <h3 class="listing-title"><a href="${lienFiche}">${escapeHtml(listing.name)}</a></h3>
           <div class="rating-line">
-            <span class="stars">${starsHtml(listing.rating)}</span>
-            <span class="rating-num">${listing.rating.toFixed(1)}</span>
-            <span class="rating-count">(${listing.reviews} avis)</span>
+            <span class="stars">${starsHtml(rating)}</span>
+            <span class="rating-num">${rating.toFixed(1)}</span>
+            <span class="rating-count">(${count} avis)</span>
           </div>
           <p class="listing-loc">📍 ${escapeHtml(listing.city)}${zipTxt}</p>
           <p>${escapeHtml(listing.description)}</p>
@@ -53,6 +40,7 @@ function cardHtml(listing, layout) {
             ${openBadge} ${verified} ${webBadge}
             <span class="listing-actions">${phone}</span>
             ${siteUrl ? `<a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener">🌐 Site web</a>` : ""}
+            <a href="${lienFiche}">Voir la fiche →</a>
           </div>
         </div>
       </article>`;
@@ -63,11 +51,11 @@ function cardHtml(listing, layout) {
       <div class="listing-banner" style="background:${color}">${banner}</div>
       <div class="listing-body">
         <span class="listing-cat">${cat ? cat.name : ""}</span>
-        <h3 class="listing-title"><a href="services.html?q=${encodeURIComponent(listing.name)}">${escapeHtml(listing.name)}</a></h3>
+        <h3 class="listing-title"><a href="${lienFiche}">${escapeHtml(listing.name)}</a></h3>
         <div class="rating-line">
-          <span class="stars">${starsHtml(listing.rating)}</span>
-          <span class="rating-num">${listing.rating.toFixed(1)}</span>
-          <span class="rating-count">(${listing.reviews} avis)</span>
+          <span class="stars">${starsHtml(rating)}</span>
+          <span class="rating-num">${rating.toFixed(1)}</span>
+          <span class="rating-count">(${count} avis)</span>
         </div>
         <p class="listing-loc">📍 ${escapeHtml(listing.city)}${zipTxt}</p>
         <div class="listing-meta">${openBadge} ${verified} ${webBadge}${
@@ -83,7 +71,6 @@ function cardHtml(listing, layout) {
    Retourne true (trouvée), false (absente) ou null (vérification impossible). */
 async function checkCompanyOnline(nom, ville) {
   const q = encodeURIComponent(`${nom} ${ville}`.trim());
-  const googleUrl = `https://www.google.com/search?q=${q}`;
   const target = `https://html.duckduckgo.com/html/?q=${q}`;
   try {
     const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`, {
@@ -104,9 +91,33 @@ function googleSearchUrl(nom, ville) {
   return `https://www.google.com/search?q=${encodeURIComponent(`${nom} ${ville}`.trim())}`;
 }
 
+/* Compteur de visites animé */
+function animerCompteur(el, cible) {
+  const duree = 1200;
+  const debut = performance.now();
+  function etape(t) {
+    const p = Math.min(1, (t - debut) / duree);
+    const valeur = Math.round(cible * (1 - Math.pow(1 - p, 3)));
+    el.textContent = `👀 ${valeur} visite${valeur > 1 ? "s" : ""}`;
+    if (p < 1) requestAnimationFrame(etape);
+  }
+  requestAnimationFrame(etape);
+}
+
 (async () => {
-  const userEntries = window.Store ? await Store.getEntries() : [];
+  initThemeToggle();
+
+  const hasStore = typeof Store !== "undefined";
+  const userEntries = hasStore ? await Store.getEntries() : [];
+  AVIS = hasStore ? await Store.getAvis() : {};
   const ALL_LISTINGS = LISTINGS.concat(userEntries);
+
+  const visitInfo = hasStore
+    ? await Store.registerVisit()
+    : { first: false, shared: false, visits: 0 };
+
+  const compteur = document.getElementById("visit-counter");
+  if (compteur) animerCompteur(compteur, visitInfo.visits);
 
   /* ---------- Accueil : catégories + sélection + premier visiteur ---------- */
   const categoriesGrid = document.getElementById("categories-grid");
@@ -122,17 +133,13 @@ function googleSearchUrl(nom, ville) {
     }).join("");
 
     const featured = [...ALL_LISTINGS]
-      .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)
+      .sort((a, b) => computeRating(b, AVIS).rating - computeRating(a, AVIS).rating)
       .slice(0, 6);
     document.getElementById("featured-listings").innerHTML =
       featured.map(l => cardHtml(l, "grid")).join("");
 
-    if (window.Store) {
-      Store.registerVisit().then(res => {
-        if (res.first && typeof launchCelebration === "function") {
-          launchCelebration("Vous êtes la première personne à vous être connectée. MERCI&nbsp;!");
-        }
-      });
+    if (visitInfo.first && typeof launchCelebration === "function") {
+      launchCelebration("Vous êtes la première personne à vous être connectée. MERCI&nbsp;!");
     }
   }
 
@@ -176,7 +183,7 @@ function googleSearchUrl(nom, ville) {
     function apply() {
       let results = ALL_LISTINGS.filter(l => {
         if (state.cat && l.category !== state.cat) return false;
-        if (l.rating < state.minRating) return false;
+        if (computeRating(l, AVIS).rating < state.minRating) return false;
         if (state.openOnly && !l.openNow) return false;
 
         if (state.q) {
@@ -194,8 +201,9 @@ function googleSearchUrl(nom, ville) {
 
       results.sort((a, b) => {
         if (state.sort === "name") return a.name.localeCompare(b.name, "fr");
-        if (state.sort === "reviews") return b.reviews - a.reviews;
-        return b.rating - a.rating || b.reviews - a.reviews;
+        if (state.sort === "reviews") return computeRating(b, AVIS).count - computeRating(a, AVIS).count;
+        return computeRating(b, AVIS).rating - computeRating(a, AVIS).rating ||
+          computeRating(b, AVIS).count - computeRating(a, AVIS).count;
       });
 
       const cat = state.cat ? getCategory(state.cat) : null;
@@ -285,7 +293,7 @@ function googleSearchUrl(nom, ville) {
         verifyStatus.innerHTML = `ℹ️ Vérification automatique indisponible. Vous pouvez <a href="${googleSearchUrl(nom, ville)}" target="_blank" rel="noopener">vérifier sur Google</a>.`;
       }
 
-      const entry = {
+      const saved = await Store.addEntry({
         name: nom,
         category: cat,
         description: desc || "Fiche ajoutée par le représentant de l'entreprise.",
@@ -299,11 +307,10 @@ function googleSearchUrl(nom, ville) {
         verified: false,
         onlineFound: found,
         addedAt: new Date().toISOString()
-      };
-      const saved = await Store.addEntry(entry);
+      });
 
       formSuccess.hidden = false;
-      formSuccess.innerHTML = `✅ Votre entreprise <strong>${escapeHtml(nom)}</strong> est publiée dans l'annuaire${saved.shared ? "" : " (mode local : elle sera synchronisée dès que le service en ligne sera joignable)"} ! <a href="services.html?q=${encodeURIComponent(nom)}">Voir ma fiche</a>`;
+      formSuccess.innerHTML = `✅ Votre entreprise <strong>${escapeHtml(nom)}</strong> est publiée dans l'annuaire${saved.shared ? "" : " (mode local : elle sera synchronisée dès que le service en ligne sera joignable)"} ! <a href="entreprise.html?id=${encodeURIComponent(saved.entry.id)}">Voir ma fiche</a>`;
 
       submitBtn.disabled = false;
       submitBtn.textContent = originalLabel;

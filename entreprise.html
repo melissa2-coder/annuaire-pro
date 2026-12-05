@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiche entreprise — AnnuairePro</title>
+  <meta name="description" content="Fiche entreprise détaillée : description, avis clients, téléphone, site web et carte.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>📞 Contactez nos conseillers : 0 800 123 456 (service gratuit)</span>
+      <div class="topbar-links">
+        <a href="ajouter.html">Ajouter mon entreprise</a>
+        <a href="aide.html">Aide</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📒</span>
+        <span class="logo-text">Annuaire<span class="logo-accent">Pro</span></span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html">Accueil</a>
+        <a href="services.html" class="active">Tous les services</a>
+        <a href="services.html?cat=sante">Santé</a>
+        <a href="services.html?cat=maison">Maison &amp; artisans</a>
+        <a href="aide.html">Aide</a>
+      </nav>
+      <a href="ajouter.html" class="btn btn-primary btn-sm">Ajouter mon entreprise</a>
+      <button class="theme-toggle" aria-label="Changer de thème">🌙</button>
+      <button class="nav-toggle" aria-label="Ouvrir le menu">☰</button>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container narrow">
+      <a href="services.html" class="retour">← Retour aux résultats</a>
+
+      <div id="fiche-contenu"></div>
+
+      <div class="card" id="fiche-introuvable" hidden>
+        <h2>Fiche introuvable</h2>
+        <p>Cette entreprise n'existe pas (ou plus) dans l'annuaire. <a href="services.html">Voir toutes les entreprises</a>.</p>
+      </div>
+
+      <section class="card avis-section">
+        <h2>Avis des clients</h2>
+        <div id="avis-liste"></div>
+
+        <h3>Donner ton avis</h3>
+        <form id="avis-form" class="avis-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="avis-author">Ton prénom (facultatif)</label>
+              <input type="text" id="avis-author" placeholder="Anonyme" maxlength="40">
+            </div>
+            <div class="form-field">
+              <label for="avis-note">Ta note *</label>
+              <select id="avis-note" required>
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★ (4)</option>
+                <option value="3">★★★ (3)</option>
+                <option value="2">★★ (2)</option>
+                <option value="1">★ (1)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="avis-comment">Ton commentaire</label>
+            <textarea id="avis-comment" rows="3" placeholder="Raconte ton expérience…" maxlength="500"></textarea>
+          </div>
+          <p class="verify-status" id="avis-message" hidden></p>
+          <button type="submit" class="btn btn-primary">Publier mon avis</button>
+        </form>
+      </section>
+
+      <section class="card map-card">
+        <h2>Où trouver ?</h2>
+        <div id="map-zone">Chargement de la carte…</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="logo footer-logo"><span class="logo-icon">📒</span> Annuaire<span class="logo-accent">Pro</span></div>
+        <p>L'annuaire local et les services de proximité de votre région.</p>
+      </div>
+      <div>
+        <h4>Explorer</h4>
+        <a href="services.html?cat=maison">Maison &amp; artisans</a>
+        <a href="services.html?cat=sante">Santé</a>
+        <a href="services.html?cat=restauration">Restauration</a>
+      </div>
+      <div>
+        <h4>Entreprises</h4>
+        <a href="ajouter.html">Référencer mon entreprise</a>
+        <a href="aide.html">Centre d'aide</a>
+      </div>
+      <div>
+        <h4>Informations</h4>
+        <a href="aide.html">Conditions d'utilisation</a>
+        <a href="aide.html">Confidentialité</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© 2025 AnnuairePro — Tous droits réservés.</span>
+        <span id="visit-counter" class="visit-counter"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/entreprise.js"></script>
+</body>
+</html>
