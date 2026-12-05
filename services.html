@@ -33,6 +33,7 @@
         <a href="aide.html">Aide</a>
       </nav>
       <a href="ajouter.html" class="btn btn-primary btn-sm">Ajouter mon entreprise</a>
+      <button class="theme-toggle" aria-label="Changer de thème">🌙</button>
       <button class="nav-toggle" aria-label="Ouvrir le menu">☰</button>
     </div>
   </header>
@@ -124,12 +125,16 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <div class="container">© 2025 AnnuairePro — Tous droits réservés.</div>
+      <div class="container footer-bottom-inner">
+        <span>© 2025 AnnuairePro — Tous droits réservés.</span>
+        <span id="visit-counter" class="visit-counter"></span>
+      </div>
     </div>
   </footer>
 
   <script src="js/data.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
   <script src="js/app.js"></script>
   <script src="js/villes.js"></script>
 </body>
