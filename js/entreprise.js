@@ -48,8 +48,44 @@
         <a class="btn btn-primary" href="tel:${listing.phone.replace(/\s/g, "")}">📞 ${escapeHtml(listing.phone)}</a>
         ${siteUrl ? `<a class="btn btn-ghost" href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener">🌐 Site web</a>` : ""}
         <a class="btn btn-ghost" href="https://www.google.com/search?q=${encodeURIComponent(`${listing.name} ${listing.city}`)}" target="_blank" rel="noopener">🔎 Voir sur Google</a>
+        <button class="btn btn-ghost" id="btn-partage" type="button">📤 Partager</button>
       </div>
     </div>`;
+
+  const btnPartage = document.getElementById("btn-partage");
+  if (btnPartage) {
+    btnPartage.addEventListener("click", async () => {
+      const lien = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${listing.name} — AnnuairePro`,
+            text: `Découvre ${listing.name} à ${listing.city} sur AnnuairePro !`,
+            url: lien
+          });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      let copie = false;
+      try {
+        await navigator.clipboard.writeText(lien);
+        copie = true;
+      } catch (e) {
+        try {
+          const tmp = document.createElement("input");
+          tmp.value = lien;
+          document.body.appendChild(tmp);
+          tmp.select();
+          copie = document.execCommand("copy");
+          tmp.remove();
+        } catch (e2) { /* copie impossible */ }
+      }
+      btnPartage.textContent = copie ? "✅ Lien copié !" : "❌ Copie impossible";
+      setTimeout(() => { btnPartage.textContent = "📤 Partager"; }, 2000);
+    });
+  }
 
   function majRating() {
     const { rating, count } = computeRating(listing, avisMap);

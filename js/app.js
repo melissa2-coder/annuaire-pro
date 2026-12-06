@@ -91,6 +91,60 @@ function googleSearchUrl(nom, ville) {
   return `https://www.google.com/search?q=${encodeURIComponent(`${nom} ${ville}`.trim())}`;
 }
 
+/* ---------- Suggestions de recherche ---------- */
+function initSuggestions(input, getChoix, onChoix) {
+  if (!input) return;
+  const champ = input.closest(".search-field") || input.parentElement;
+  const box = document.createElement("div");
+  box.className = "suggest-box";
+  box.hidden = true;
+  champ.appendChild(box);
+
+  const sansAccent = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  function fermer() {
+    box.hidden = true;
+    box.innerHTML = "";
+  }
+
+  function afficher() {
+    const q = sansAccent(input.value.trim());
+    if (q.length < 2) {
+      fermer();
+      return;
+    }
+    const matches = getChoix()
+      .filter(c => sansAccent(c.label).includes(q))
+      .sort((a, b) =>
+        (sansAccent(a.label).startsWith(q) ? 0 : 1) -
+        (sansAccent(b.label).startsWith(q) ? 0 : 1))
+      .slice(0, 6);
+    if (!matches.length) {
+      fermer();
+      return;
+    }
+    box.innerHTML = "";
+    matches.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `${c.icon ? c.icon + " " : ""}${escapeHtml(c.label)}${c.hint ? ` <span class="suggest-cat">${escapeHtml(c.hint)}</span>` : ""}`;
+      b.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        input.value = c.label;
+        fermer();
+        onChoix(c);
+      });
+      box.appendChild(b);
+    });
+    box.hidden = false;
+  }
+
+  input.addEventListener("input", afficher);
+  input.addEventListener("focus", afficher);
+  input.addEventListener("keydown", e => { if (e.key === "Escape") fermer(); });
+  document.addEventListener("click", e => { if (!champ.contains(e.target)) fermer(); });
+}
+
 /* Compteur de visites animé */
 function animerCompteur(el, cible) {
   const duree = 1200;
@@ -118,6 +172,21 @@ function animerCompteur(el, cible) {
 
   const compteur = document.getElementById("visit-counter");
   if (compteur) animerCompteur(compteur, visitInfo.visits);
+
+  /* Suggestions pendant la saisie (accueil + page services) */
+  const champQ = document.getElementById("q");
+  if (champQ) {
+    const formulaire = champQ.closest("form");
+    initSuggestions(champQ, () => [
+      ...ALL_LISTINGS.map(l => {
+        const cat = getCategory(l.category);
+        return { label: l.name, icon: cat ? cat.icon : "🏢", hint: cat ? cat.name : "" };
+      }),
+      ...CATEGORIES.map(c => ({ label: c.name, icon: c.icon, hint: "catégorie" }))
+    ], () => {
+      if (formulaire) formulaire.requestSubmit();
+    });
+  }
 
   /* ---------- Accueil : catégories + sélection + premier visiteur ---------- */
   const categoriesGrid = document.getElementById("categories-grid");
