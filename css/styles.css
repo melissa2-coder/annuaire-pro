@@ -246,7 +246,9 @@ h1, h2, h3, h4 { font-weight: 700; line-height: 1.25; }
   justify-content: center;
   font-size: 2.6rem;
   color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .35);
 }
+.listing-card .listing-banner { font-size: 3.4rem; }
 .listing-body { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .listing-title { font-size: 1.1rem; font-weight: 700; }
 .listing-title a { color: var(--text); }
