@@ -150,6 +150,61 @@ function initSuggestions(input, getChoix, onChoix) {
   document.addEventListener("click", e => { if (!champ.contains(e.target)) fermer(); });
 }
 
+/* ---------- Bouton « Autour de moi » (géolocalisation) ---------- */
+function initGeolocalisation(input, formulaire) {
+  if (!input || !navigator.geolocation) return;
+  const champ = input.closest(".search-field");
+  if (!champ) return;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "geo-btn";
+  btn.title = "Autour de moi";
+  btn.setAttribute("aria-label", "Rechercher autour de moi");
+  btn.textContent = "📍";
+  champ.appendChild(btn);
+
+  const restaurer = () => {
+    btn.disabled = false;
+    btn.textContent = "📍";
+    btn.title = "Autour de moi";
+  };
+
+  const echec = message => {
+    btn.textContent = "❌";
+    btn.title = message;
+    setTimeout(restaurer, 2500);
+  };
+
+  btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = "⏳";
+    btn.title = "Localisation en cours…";
+    navigator.geolocation.getCurrentPosition(async position => {
+      try {
+        const { latitude, longitude } = position.coords;
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${latitude}&lon=${longitude}&accept-language=fr`,
+          { signal: AbortSignal.timeout(8000) }
+        );
+        const data = await res.json();
+        const adresse = data.address || {};
+        const ville = adresse.city || adresse.town || adresse.village || adresse.municipality || "";
+        if (!ville) throw new Error("ville introuvable");
+        input.value = ville;
+        restaurer();
+        if (formulaire) formulaire.requestSubmit();
+      } catch (e) {
+        echec("Impossible de trouver ta ville");
+      }
+    }, () => echec("Localisation refusée ou indisponible"), {
+      timeout: 10000,
+      maximumAge: 600000
+    });
+  });
+}
+
 /* Compteur de visites animé */
 function animerCompteur(el, cible) {
   const duree = 1200;
@@ -305,6 +360,12 @@ function animerCompteur(el, cible) {
     ], () => {
       if (formulaire) formulaire.requestSubmit();
     });
+  }
+
+  /* ---------- Bouton « Autour de moi » dans le champ « Où ? » ---------- */
+  const champVille = document.getElementById("ville");
+  if (champVille) {
+    initGeolocalisation(champVille, champVille.closest("form"));
   }
 
   /* ---------- Page ajouter : formulaire ---------- */

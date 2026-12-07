@@ -372,6 +372,29 @@ h1, h2, h3, h4 { font-weight: 700; line-height: 1.25; }
 
 .badge-web { background: #fef3c7; color: #b45309; }
 
+/* Bouton « Autour de moi » (géolocalisation) */
+.geo-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue-light);
+  cursor: pointer;
+  font-size: .95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.geo-btn:hover { background: #d7e9fa; }
+.geo-btn:disabled { cursor: wait; opacity: .8; }
+.search-field input[name="ville"] { padding-right: 42px; }
+body.dark .geo-btn { background: #1e3a5f; }
+body.dark .geo-btn:hover { background: #25476e; }
+
 /* Suggestions de recherche */
 .search-field { position: relative; }
 .suggest-box {
