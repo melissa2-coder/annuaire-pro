@@ -37,7 +37,7 @@ const Store = (() => {
     if (fetchDone) return shared;
     fetchDone = true;
     try {
-      const res = await fetch(STORE_URL, { cache: "no-store" });
+      const res = await fetch(STORE_URL, { cache: "no-store", signal: AbortSignal.timeout(8000) });
       if (!res.ok) return null;
       const text = (await res.text()).trim();
       if (!text) {
@@ -56,7 +56,8 @@ const Store = (() => {
       const res = await fetch(STORE_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(10000)
       });
       return res.ok;
     } catch (e) {

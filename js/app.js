@@ -1,11 +1,14 @@
 /* ================= ============
    AnnuairePro — logique du site
    Pages : index, services, ajouter
+   Affichage immédiat avec les données de base, puis enrichissement
+   avec les entreprises ajoutées et les avis (stockage en ligne).
 ================================ */
 
 const params = new URLSearchParams(window.location.search);
 
 let AVIS = {};
+let ALL_LISTINGS = LISTINGS.slice();
 
 function cardHtml(listing, layout) {
   const cat = getCategory(listing.category);
@@ -162,35 +165,11 @@ function animerCompteur(el, cible) {
   initThemeToggle();
 
   const hasStore = typeof Store !== "undefined";
-  const userEntries = hasStore ? await Store.getEntries() : [];
-  AVIS = hasStore ? await Store.getAvis() : {};
-  const ALL_LISTINGS = LISTINGS.concat(userEntries);
 
-  const visitInfo = hasStore
-    ? await Store.registerVisit()
-    : { first: false, shared: false, visits: 0 };
-
-  const compteur = document.getElementById("visit-counter");
-  if (compteur) animerCompteur(compteur, visitInfo.visits);
-
-  /* Suggestions pendant la saisie (accueil + page services) */
-  const champQ = document.getElementById("q");
-  if (champQ) {
-    const formulaire = champQ.closest("form");
-    initSuggestions(champQ, () => [
-      ...ALL_LISTINGS.map(l => {
-        const cat = getCategory(l.category);
-        return { label: l.name, icon: cat ? cat.icon : "🏢", hint: cat ? cat.name : "" };
-      }),
-      ...CATEGORIES.map(c => ({ label: c.name, icon: c.icon, hint: "catégorie" }))
-    ], () => {
-      if (formulaire) formulaire.requestSubmit();
-    });
-  }
-
-  /* ---------- Accueil : catégories + sélection + premier visiteur ---------- */
+  /* ---------- Accueil : catégories + sélection (affichage immédiat) ---------- */
   const categoriesGrid = document.getElementById("categories-grid");
-  if (categoriesGrid) {
+  function rendreAccueil() {
+    if (!categoriesGrid) return;
     categoriesGrid.innerHTML = CATEGORIES.map(cat => {
       const count = ALL_LISTINGS.filter(l => l.category === cat.id).length;
       return `
@@ -206,14 +185,12 @@ function animerCompteur(el, cible) {
       .slice(0, 6);
     document.getElementById("featured-listings").innerHTML =
       featured.map(l => cardHtml(l, "grid")).join("");
-
-    if (visitInfo.first && typeof launchCelebration === "function") {
-      launchCelebration("Vous êtes la première personne à vous être connectée. MERCI&nbsp;!");
-    }
   }
+  rendreAccueil();
 
   /* ---------- Page services : recherche, filtres, tri ---------- */
   const listingsContainer = document.getElementById("listings");
+  let appliquerServices = null;
   if (listingsContainer) {
     const state = {
       q: params.get("q") || "",
@@ -310,6 +287,22 @@ function animerCompteur(el, cible) {
     });
 
     apply();
+    appliquerServices = apply;
+  }
+
+  /* ---------- Suggestions pendant la saisie (accueil + page services) ---------- */
+  const champQ = document.getElementById("q");
+  if (champQ) {
+    const formulaire = champQ.closest("form");
+    initSuggestions(champQ, () => [
+      ...ALL_LISTINGS.map(l => {
+        const cat = getCategory(l.category);
+        return { label: l.name, icon: cat ? cat.icon : "🏢", hint: cat ? cat.name : "" };
+      }),
+      ...CATEGORIES.map(c => ({ label: c.name, icon: c.icon, hint: "catégorie" }))
+    ], () => {
+      if (formulaire) formulaire.requestSubmit();
+    });
   }
 
   /* ---------- Page ajouter : formulaire ---------- */
@@ -395,5 +388,27 @@ function animerCompteur(el, cible) {
   const mainNav = document.querySelector(".main-nav");
   if (navToggle && mainNav) {
     navToggle.addEventListener("click", () => mainNav.classList.toggle("open"));
+  }
+
+  /* ---------- Données partagées : entreprises ajoutées, avis, visites ---------- */
+  if (hasStore) {
+    Promise.all([Store.getEntries(), Store.getAvis()])
+      .then(([entries, avis]) => {
+        if (entries.length) ALL_LISTINGS = LISTINGS.concat(entries);
+        AVIS = avis || {};
+        rendreAccueil();
+        if (appliquerServices) appliquerServices();
+      })
+      .catch(() => { /* service en ligne indisponible : données de base affichées */ });
+
+    Store.registerVisit()
+      .then(info => {
+        const compteur = document.getElementById("visit-counter");
+        if (compteur) animerCompteur(compteur, info.visits);
+        if (info.first && categoriesGrid && typeof launchCelebration === "function") {
+          launchCelebration("Vous êtes la première personne à vous être connectée. MERCI&nbsp;!");
+        }
+      })
+      .catch(() => { /* ignore */ });
   }
 })();
