@@ -14,6 +14,7 @@ function cardHtml(listing, layout) {
   const cat = getCategory(listing.category);
   const banner = cat ? cat.icon : "🏢";
   const color = cat ? cat.color : "#64748b";
+  const bannerStyle = `background:linear-gradient(160deg, rgba(255,255,255,.18), rgba(0,0,0,.25)), ${color}`;
   const { rating, count } = computeRating(listing, AVIS);
   const zipTxt = listing.zip ? ` (${listing.zip})` : "";
   const openBadge = listing.openNow
@@ -28,7 +29,7 @@ function cardHtml(listing, layout) {
   if (layout === "row") {
     return `
       <article class="listing-row">
-        <div class="listing-banner" style="background:${color}">${banner}</div>
+        <div class="listing-banner" style="${bannerStyle}">${banner}</div>
         <div class="listing-body">
           <div><span class="listing-cat">${cat ? cat.name : ""}</span></div>
           <h3 class="listing-title"><a href="${lienFiche}">${escapeHtml(listing.name)}</a></h3>
@@ -51,21 +52,22 @@ function cardHtml(listing, layout) {
 
   return `
     <article class="listing-card">
-      <div class="listing-banner" style="background:${color}">${banner}</div>
+      <div class="listing-banner" style="${bannerStyle}">${banner}</div>
       <div class="listing-body">
         <span class="listing-cat">${cat ? cat.name : ""}</span>
         <h3 class="listing-title"><a href="${lienFiche}">${escapeHtml(listing.name)}</a></h3>
         <div class="rating-line">
           <span class="stars">${starsHtml(rating)}</span>
-          <span class="rating-num">${rating.toFixed(1)}</span>
+          <span class="rating-num">${rating.toFixed(1)} / 5</span>
           <span class="rating-count">(${count} avis)</span>
         </div>
         <p class="listing-loc">📍 ${escapeHtml(listing.city)}${zipTxt}</p>
-        <div class="listing-meta">${openBadge} ${verified} ${webBadge}${
-          layout === "minimal"
-            ? `<a href="tel:${listing.phone.replace(/\s/g, "")}">📞 Appeler</a>`
-            : ""
-        }</div>
+        <div class="listing-meta">${openBadge} ${verified} ${webBadge}
+          <span class="listing-actions">
+            <a href="tel:${listing.phone.replace(/\s/g, "")}">📞 Appeler</a>
+            <a href="${lienFiche}">Voir la fiche →</a>
+          </span>
+        </div>
       </div>
     </article>`;
 }
