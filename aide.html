@@ -11,7 +11,7 @@
 
   <div class="topbar">
     <div class="container topbar-inner">
-      <span>📞 Contactez nos conseillers : 0 800 123 456 (service gratuit)</span>
+      <span>💬 Une question ? <a href="aide.html#contact">Contactez-nous</a></span>
       <div class="topbar-links">
         <a href="ajouter.html">Ajouter mon entreprise</a>
         <a href="aide.html" class="active">Aide</a>
@@ -66,14 +66,34 @@
         </details>
         <details>
           <summary>Comment modifier ou supprimer ma fiche ?</summary>
-          <p>Contactez-nous par e-mail à contact@annuairepro.fr en indiquant le nom de votre entreprise et votre ville. Un conseiller s'occupe de votre demande sous 48 h.</p>
+          <p>Contactez-nous avec le <a href="#contact">formulaire de contact</a> en bas de cette page, en indiquant le nom de votre entreprise et votre ville. Un conseiller s'occupe de votre demande sous 48 h.</p>
         </details>
       </div>
 
-      <div class="card contact-card">
-        <h3>Une autre question ?</h3>
-        <p> Notre équipe répond du lundi au vendredi, de 9 h à 18 h.</p>
-        <p>✉️ <a href="mailto:contact@annuairepro.fr">contact@annuairepro.fr</a><br>📞 0 800 123 456 (service et appel gratuits)</p>
+      <div class="card contact-card" id="contact">
+        <h3>📬 Une autre question ?</h3>
+        <p>Remplissez ce formulaire : votre message sera prêt à être envoyé à l'équipe AnnuairePro.</p>
+        <form id="contact-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="contact-nom">Votre nom</label>
+              <input id="contact-nom" name="nom" type="text" required placeholder="Ex. : Léa">
+            </div>
+            <div class="form-field">
+              <label for="contact-email">Votre e-mail</label>
+              <input id="contact-email" name="email" type="email" required placeholder="Ex. : lea@exemple.fr">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="contact-message">Votre message</label>
+            <textarea id="contact-message" name="message" rows="5" required placeholder="Ex. : Bonjour, je voudrais ajouter ma boulangerie à l'annuaire…"></textarea>
+          </div>
+          <div class="contact-actions">
+            <button type="submit" class="btn btn-primary">✉️ Envoyer le message</button>
+            <button type="button" id="btn-copier-message" class="btn btn-ghost">📋 Copier le message</button>
+          </div>
+          <p id="contact-status" class="contact-status" role="status"></p>
+        </form>
       </div>
 
     </div>
@@ -107,5 +127,6 @@
     </div>
   </footer>
 
+  <script src="js/contact.js"></script>
 </body>
 </html>
